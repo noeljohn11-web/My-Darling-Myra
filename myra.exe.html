@@ -1,0 +1,119 @@
+<!-- Filename: myra.exe.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>myra.exe</title>
+<style>
+  :root{--bg:#040404;--text:#e8ecef;--accent:#9be3ff}
+  html,body{height:100%;margin:0;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;background:var(--bg);color:var(--text)}
+  .wrap{height:100%;display:flex;align-items:center;justify-content:center;padding:28px}
+  .term{width:820px;max-width:96vw;background:#00000033;border-radius:10px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.02)}
+  .line{white-space:pre-wrap;font-size:18px;line-height:1.4}
+  .cursor{display:inline-block;width:10px;height:1.2em;background:var(--accent);margin-left:6px;vertical-align:text-bottom;animation:blink 1s infinite}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+  .muted{color:#9aa6b2;font-size:13px;margin-top:14px}
+  .prompt{margin-top:20px;display:flex;gap:12px;align-items:center}
+  .btn{background:transparent;border:1px solid #ffffff12;color:var(--text);padding:8px 14px;border-radius:8px;font-size:14px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)}
+  .fade{opacity:0;transform:translateY(6px);transition:all .35s ease}
+  .visible{opacity:1;transform:none}
+  footer{font-size:12px;color:#6d7c85;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="term" aria-live="polite">
+    <div id="lines" class="line"></div>
+    <div id="muted" class="muted"></div>
+    <div class="prompt fade" id="prompt">
+      <button class="btn" id="replay">Replay</button>
+      <button class="btn" id="save">Download .html</button>
+    </div>
+    <footer id="hint" class="fade">Open somewhere private.</footer>
+  </div>
+</div>
+
+<script>
+const LINES = [
+  "> run myra.exe",
+  "initializing connection...",
+  "signal found.",
+  "[4 entries detected.]",
+  "",
+  "[1] I think about you and everything in me just stirs. Like my body knows before my head does.",
+  "[2] You’re the calm part of my brain I didn’t know could exist.",
+  "[3] You make life feel less like I’m just getting through it and more like I’m actually in it.",
+  "[4] If there’s a timeline where we get it all right, I know it starts here—with this version of us trying anyway.",
+  "",
+  "> transmission complete."
+];
+
+const out = document.getElementById('lines');
+const muted = document.getElementById('muted');
+const prompt = document.getElementById('prompt');
+const hint = document.getElementById('hint');
+const replay = document.getElementById('replay');
+const save = document.getElementById('save');
+
+let typing = false;
+
+function typeLines(lines, i=0){
+  out.innerHTML = '';
+  muted.textContent = '';
+  prompt.classList.remove('visible');
+  hint.classList.remove('visible');
+  typing = true;
+
+  const typeLine = (text, cb) => {
+    let idx = 0;
+    const container = document.createElement('div');
+    container.className = 'line';
+    out.appendChild(container);
+    function step(){
+      if(idx <= text.length){
+        const visible = text.slice(0, idx);
+        container.textContent = visible;
+        if(idx === text.length){
+          cb && setTimeout(cb, 600);
+          return;
+        }
+        idx++;
+        setTimeout(step, 28 + Math.random()*40);
+      }
+    }
+    step();
+  };
+
+  (function next(n){
+    if(n >= lines.length){
+      typing = false;
+      muted.textContent = "do it again if you want it quieter, louder, or wrong.";
+      prompt.classList.add('visible');
+      hint.classList.add('visible');
+      return;
+    }
+    const line = lines[n];
+    const pause = (line.trim() === "" ? 250 : 0);
+    setTimeout(()=> typeLine(line, ()=> next(n+1)), pause);
+  })(0);
+}
+
+typeLines(LINES);
+
+replay.addEventListener('click', ()=> typeLines(LINES));
+save.addEventListener('click', ()=>{
+  const blob = new Blob([document.documentElement.outerHTML], {type: 'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'myra.exe.html';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+</script>
+</body>
+</html>
